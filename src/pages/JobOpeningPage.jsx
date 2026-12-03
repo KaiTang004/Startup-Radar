@@ -35,7 +35,7 @@ function ApplicationQuestionField({ question, value, onChange, disabled }) {
 export default function JobOpeningPage() {
   const { openingId } = useParams();
   const { user, session, loading: authLoading } = useAuth();
-  const isApplicant = user?.user_metadata?.account_type === "applicant";
+  const isApplicant = Boolean(user) && user?.user_metadata?.account_type !== "founder";
   const [opening, setOpening] = useState(null);
   const [application, setApplication] = useState(null);
   const [answers, setAnswers] = useState({});
