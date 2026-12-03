@@ -88,6 +88,59 @@ def get_startups():
         ).execute()
     return response.data
 
+@app.get("/recommendations")
+def get_recommendations(account=Depends(authenticated_account)):
+    client, user = account
+
+    # Get the user's profile
+    profile = account_me(account)
+
+    if profile["account_type"] != "applicant":
+        return []
+
+    location = profile["profile"].get("location") or ""
+
+    # Get the user's industry interests
+    interests = client.table("interested_in").select(
+        "industry_id"
+    ).eq("user_id", str(user.id)).execute().data
+
+    interest_ids = []
+    for interest in interests:
+        interest_ids.append(interest["industry_id"])
+
+    # Get all startups
+    startups = get_startups()
+
+    recommendations = []
+
+    for startup in startups:
+        score = 0
+
+        # Check matching industries
+        for industry in startup.get("startup_industry", []):
+            if industry["industry_id"] in interest_ids:
+                score += 2
+
+        # Check matching location
+        startup_location = startup.get("location") or ""
+
+        if location and location.lower().strip() == startup_location.lower().strip():
+            score += 1
+
+        # Only recommend startups with a match
+        if score > 0:
+            startup["match_score"] = score
+            recommendations.append(startup)
+
+    # Sort from highest to lowest score
+    recommendations.sort(
+        key=lambda startup: startup["match_score"],
+        reverse=True
+    )
+
+    return recommendations[:10]
+
 
 class ProfileUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid")
