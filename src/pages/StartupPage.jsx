@@ -79,10 +79,23 @@ export default function StartupPage() {
           <div className="startup-hero-main">
             <p className="startup-eyebrow">Startup</p>
             <h1>{startup.name}</h1>
-            <p className="startup-meta">
-              {[startup.location, startup.funding_round].filter(Boolean).join(" · ")
-                || "Location and funding not listed yet."}
-            </p>
+            <div className="startup-meta-row">
+              {startup.location ? (
+                <span className="startup-meta-chip">
+                  <span aria-hidden="true">📍</span>
+                  {startup.location}
+                </span>
+              ) : null}
+              {startup.funding_round ? (
+                <span className="startup-meta-chip">
+                  <span aria-hidden="true">🚀</span>
+                  {startup.funding_round}
+                </span>
+              ) : null}
+              {!startup.location && !startup.funding_round && (
+                <p className="startup-meta">Location and funding not listed yet.</p>
+              )}
+            </div>
             {isOwner && (
               <div className="startup-actions">
                 <Link className="account-button account-button-primary" to={postJobTo}>
