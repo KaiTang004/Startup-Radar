@@ -251,25 +251,54 @@ export default function DiscoverPage() {
                   key={startup.id}
                   className="startup-card"
                 >
-                  <div className="startup-card-header">
-                    <h2 className="startup-name">
-                      {startup.name}
-                    </h2>
-                    <span className="startup-flower">🌸</span>
-                  </div>
+                  {usePreview ? (
+                    <div className="startup-card-body">
+                      <div className="startup-card-header">
+                        <h2 className="startup-name">
+                              {startup.name}
+                        </h2>
+                        <span className="startup-flower">🌸</span>
+                      </div>
 
-                  <p className="startup-description">
-                    {startup.description}
-                  </p>
+                      <p className="startup-description">
+                        {startup.description}
+                      </p>
 
-                  <div className="interest-tags">
-                    {(startup.industries ?? [startup.industry]).filter(Boolean).map((name) => (
-                      <span key={name} className="startup-industry">{name}</span>
-                    ))}
-                  </div>
+                      <div className="interest-tags">
+                        {(startup.industries ?? [startup.industry]).filter(Boolean).map((name) => (
+                          <span key={name} className="startup-industry">{name}</span>
+                        ))}
+                      </div>
 
-                  <p>📍 {startup.location}</p>
-                  <p>🚀 Funding Stage: {startup.funding_round ?? "Not verified"}</p>
+                      <p>📍 {startup.location}</p>
+                      <p>🚀 Funding Stage: {startup.funding_round ?? "Not verified"}</p>
+                    </div>
+                  ): (
+                    <Link to={`/startups/${startup.id}`} className="startup-card-body startup-card-link">
+                      <div className="startup-card-header">
+                        <h2 className="startup-name">
+                              {startup.name}
+                        </h2>
+                        <span className="startup-flower">🌸</span>
+                      </div>
+
+                      <p className="startup-description">
+                        {startup.description}
+                      </p>
+
+                      <div className="interest-tags">
+                        {(startup.industries ?? [startup.industry]).filter(Boolean).map((name) => (
+                          <span key={name} className="startup-industry">{name}</span>
+                        ))}
+                      </div>
+
+                      <p>📍 {startup.location}</p>
+                      <p>🚀 Funding Stage: {startup.funding_round ?? "Not verified"}</p>
+                    </Link>
+                    
+                  )}
+
+                  
 
                   <div className="startup-card-actions">
                     <button
