@@ -3,7 +3,7 @@ from typing import Optional
 from urllib.parse import urlparse
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
-
+from sentence_transformers import SentenceTransformer
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -86,6 +86,22 @@ def get_startups():
     response = supabase.table("startup").select(
         "*, startup_industry(industry_id, industry:industry(industry_id, name))"
         ).execute()
+    return response.data
+
+@app.get("/semantic-search")
+def semantic_search(query: str):
+    model = SentenceTransformer("all-MiniLM-L6-v2")
+
+    embedding = model.encode(query).tolist()
+
+    response = supabase.rpc(
+        "match_startups",
+        {
+            "query_embedding": embedding,
+            "match_count": 10
+        }
+    ).execute()
+
     return response.data
 
 @app.get("/recommendations")

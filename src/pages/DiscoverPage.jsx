@@ -20,6 +20,13 @@ export default function DiscoverPage() {
   const [recommendationError, setRecommendationError] = useState("");
   const [recommendationLoading, setRecommendationLoading] = useState(false);
 
+  // Search states
+  const [searchMode, setSearchMode] = useState("regular");
+  const [semanticResults, setSemanticResults] = useState([]);
+  const [semanticLoading, setSemanticLoading] = useState(false);
+  const [semanticError, setSemanticError] = useState("");
+  const [semanticSubmitted, setSemanticSubmitted] = useState(false);
+
   const {
     search,
     setSearch,
@@ -153,11 +160,87 @@ export default function DiscoverPage() {
     return () => controller.abort();
   }, [user, session?.access_token, usePreview]);
 
+  // Switch between regular and semantic search
+  function changeSearchMode(mode) {
+    setSearchMode(mode);
+    setSearch("");
+    setSemanticResults([]);
+    setSemanticError("");
+    setSemanticSubmitted(false);
+  }
+
+  // Search startups using pgvector
+  async function handleSemanticSearch() {
+    if (!search.trim() || usePreview || semanticLoading) {
+      return;
+    }
+
+    setSemanticLoading(true);
+    setSemanticError("");
+    setSemanticResults([]);
+    setSemanticSubmitted(true);
+
+    try {
+      const response = await fetch(
+        `http://127.0.0.1:8000/semantic-search?query=${encodeURIComponent(search)}`
+      );
+
+      if (!response.ok) {
+        throw new Error("Semantic search failed");
+      }
+
+      const data = await response.json();
+
+      if (!Array.isArray(data)) {
+        throw new Error("Invalid search results");
+      }
+
+      setSemanticResults(data);
+    } catch (err) {
+      console.error("Semantic search error:", err);
+      setSemanticError("Unable to complete semantic search.");
+    } finally {
+      setSemanticLoading(false);
+    }
+  }
+
+  // Match semantic results with complete startup data
+  const semanticStartups = semanticResults
+    .map((result) => {
+      const startup = apiStartups.find(
+        (s) => s.id === result.startup_id
+      );
+
+      return startup;
+    })
+    .filter(Boolean);
+
+  // Choose which startups to display
+  const displayedStartups =
+    searchMode === "semantic" &&
+    semanticSubmitted &&
+    !usePreview
+      ? semanticStartups
+      : startups;
+
   // Apply search and filters
-  const filteredStartups = startups.filter((startup) => {
-    const matchesSearch = (startup.name ?? "")
-      .toLowerCase()
-      .includes(search.toLowerCase());
+  const filteredStartups = displayedStartups.filter((startup) => {
+    const searchText = search.trim().toLowerCase();
+
+    const searchableText = [
+      startup.name,
+      startup.description,
+      ...(startup.industries ?? [startup.industry]),
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
+
+    const matchesSearch =
+      searchMode === "semantic" ||
+      searchText.split(/\s+/).every(
+        (word) => searchableText.includes(word)
+      );
 
     const matchesIndustry =
       selectedIndustry === "All" ||
@@ -203,6 +286,22 @@ export default function DiscoverPage() {
       startups.map((s) => s.funding_round ?? "Not verified")
     ),
   ];
+
+  // Style search mode buttons
+  function searchModeStyle(mode) {
+    return {
+      padding: "10px 22px",
+      border: "1px solid #ec4899",
+      borderRadius: "8px",
+      backgroundColor:
+        searchMode === mode ? "#ec4899" : "#fff0f6",
+      color:
+        searchMode === mode ? "white" : "#be185d",
+      fontWeight: "600",
+      fontSize: "14px",
+      cursor: semanticLoading ? "default" : "pointer",
+    };
+  }
 
   // Display a startup card
   function renderStartupCard(startup, preview = false) {
@@ -300,11 +399,13 @@ export default function DiscoverPage() {
           <input
             type="checkbox"
             checked={usePreview}
+            disabled={semanticLoading}
             onChange={(event) => {
               setUsePreview(event.target.checked);
               setSelectedIndustry("All");
               setSelectedLocation("All");
               setSelectedStage("All");
+              changeSearchMode("regular");
             }}
           />{" "}
           Use local YC preview data
@@ -370,14 +471,128 @@ export default function DiscoverPage() {
           Find Your Perfect Match
         </h2>
 
-        <input
-          type="text"
-          placeholder="Search startups by name..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="startup-search"
-        />
+        {/* Search mode buttons */}
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "center",
+            flexWrap: "wrap",
+            gap: "10px",
+            marginTop: "15px",
+            marginBottom: "12px",
+          }}
+        >
+          <button
+            type="button"
+            style={searchModeStyle("regular")}
+            disabled={semanticLoading}
+            aria-pressed={searchMode === "regular"}
+            onClick={() => changeSearchMode("regular")}
+          >
+            Regular Search
+          </button>
 
+          {!usePreview && (
+            <button
+              type="button"
+              style={searchModeStyle("semantic")}
+              disabled={semanticLoading}
+              aria-pressed={searchMode === "semantic"}
+              onClick={() => changeSearchMode("semantic")}
+            >
+              Semantic Search
+            </button>
+          )}
+        </div>
+
+        {/* Search description */}
+        <p
+          className="discover-subtitle"
+          style={{
+            textAlign: "center",
+            marginBottom: "15px",
+          }}
+        >
+          {searchMode === "regular"
+            ? "Search by startup name, industry, or keywords."
+            : "Find startups that align with your interests and ideas."}
+        </p>
+
+        {/* Search bar */}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+
+            if (searchMode === "semantic") {
+              handleSemanticSearch();
+            }
+          }}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "10px",
+            width: "100%",
+            marginBottom: "15px",
+          }}
+        >
+          <input
+            type="text"
+            placeholder={
+              searchMode === "regular"
+                ? "Search startups..."
+                : "Describe what you're looking for..."
+            }
+            value={search}
+            disabled={semanticLoading}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setSemanticSubmitted(false);
+              setSemanticResults([]);
+              setSemanticError("");
+            }}
+            className="startup-search"
+            style={{
+              flex: 1,
+              minWidth: 0,
+              margin: 0,
+            }}
+          />
+
+          {searchMode === "semantic" && (
+            <button
+              type="submit"
+              disabled={
+                semanticLoading ||
+                loading ||
+                !search.trim()
+              }
+              style={{
+                backgroundColor: "#ec4899",
+                color: "white",
+                border: "none",
+                borderRadius: "8px",
+                padding: "12px 22px",
+                fontWeight: "600",
+                cursor:
+                  semanticLoading || !search.trim()
+                    ? "default"
+                    : "pointer",
+                opacity:
+                  semanticLoading || !search.trim()
+                    ? 0.6
+                    : 1,
+              }}
+            >
+              {semanticLoading ? "Searching..." : "Search"}
+            </button>
+          )}
+        </form>
+
+        {semanticError && (
+          <p role="alert">{semanticError}</p>
+        )}
+
+        {/* Filters */}
         <div className="startup-filters">
           <div>
             <label htmlFor="industry">Industry</label>
@@ -447,8 +662,12 @@ export default function DiscoverPage() {
       {/* Startup results */}
       <div className="results-toolbar">
         <h2 className="results-title">
-          {showSaved ? "Saved Startups" : "Explore Startups"} (
-          {filteredStartups.length})
+          {showSaved
+            ? "Saved Startups"
+            : searchMode === "semantic" && semanticSubmitted
+            ? "Semantic Search Results"
+            : "Explore Startups"}{" "}
+          ({filteredStartups.length})
         </h2>
 
         <button
@@ -492,23 +711,31 @@ export default function DiscoverPage() {
         <div className="empty-results">{error}</div>
       )}
 
-      {(usePreview || (!loading && !error)) && (
-        <>
-          <div className="startup-grid">
-            {filteredStartups.map((startup) =>
-              renderStartupCard(startup, usePreview)
-            )}
-          </div>
-
-          {filteredStartups.length === 0 && (
-            <div className="empty-results">
-              {startups.length === 0
-                ? "No startups are available yet."
-                : "No startups match your search or filters."}
-            </div>
-          )}
-        </>
+      {searchMode === "semantic" && semanticLoading && (
+        <div className="empty-results">
+          Finding startups related to your search...
+        </div>
       )}
+
+      {(usePreview || (!loading && !error)) &&
+        !semanticLoading &&
+        !(searchMode === "semantic" && semanticError) && (
+          <>
+            <div className="startup-grid">
+              {filteredStartups.map((startup) =>
+                renderStartupCard(startup, usePreview)
+              )}
+            </div>
+
+            {filteredStartups.length === 0 && (
+              <div className="empty-results">
+                {startups.length === 0
+                  ? "No startups are available yet."
+                  : "No startups match your search or filters."}
+              </div>
+            )}
+          </>
+        )}
 
       <p className="discover-footer">
         Made with ♡ | Startup Discovery
