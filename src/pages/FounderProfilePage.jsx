@@ -85,7 +85,14 @@ export default function FounderProfilePage() {
         )}
         {profile.startups.length ? profile.startups.map((startup) => (
           <section className="profile-panel profile-saved" key={startup.startup_id} aria-labelledby={`startup-${startup.startup_id}`}>
-            <div className="profile-section-heading"><h2 id={`startup-${startup.startup_id}`}>{startup.name}</h2><span className="private-label">Company</span></div>
+            <div className="profile-section-heading">
+              <h2 id={`startup-${startup.startup_id}`}>
+                <Link to={`/startups/${startup.startup_id}`} className="profile-text-link">
+                  {startup.name}
+                </Link>
+              </h2>
+              <span className="private-label">Company</span>
+            </div>
             {startup.description && <p className="profile-muted">{startup.description}</p>}
             <p className="profile-muted">{[startup.location, startup.funding_round].filter(Boolean).join(" · ")}</p>
             <h3>Open roles</h3>
