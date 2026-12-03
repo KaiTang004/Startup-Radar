@@ -4,7 +4,7 @@ CREATE OR REPLACE FUNCTION public.radar_register_startup(
     p_location text DEFAULT NULL,
     p_funding_round text DEFAULT NULL,
     p_website text DEFAULT NULL,
-    p_industry_id uuid DEFAULT NULL
+    p_industry_ids uuid[] DEFAULT NULL
 )
 RETURNS public.startup
 LANGUAGE plpgsql
@@ -32,11 +32,7 @@ BEGIN
     END IF;
 
     INSERT INTO public.startup (
-        name,
-        description,
-        location,
-        funding_round,
-        website
+        name, description, location, funding_round, website
     )
     VALUES (
         btrim(p_name),
@@ -50,19 +46,14 @@ BEGIN
     INSERT INTO public.startup_founder (startup_id, founder_id)
     VALUES (new_startup.startup_id, auth.uid());
 
-    IF p_industry_id IS NOT NULL THEN
+    IF p_industry_ids IS NOT NULL AND array_length(p_industry_ids, 1) IS NOT NULL THEN
         INSERT INTO public.startup_industry (startup_id, industry_id)
-        VALUES (new_startup.startup_id, p_industry_id);
+        SELECT new_startup.startup_id, unnest(p_industry_ids);
     END IF;
 
     RETURN new_startup;
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.radar_register_startup(
-    text, text, text, text, text, uuid
-) FROM PUBLIC;
-
-GRANT EXECUTE ON FUNCTION public.radar_register_startup(
-    text, text, text, text, text, uuid
-) TO authenticated;
+REVOKE ALL ON FUNCTION public.radar_register_startup(text, text, text, text, text, uuid[]) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.radar_register_startup(text, text, text, text, text, uuid[]) TO authenticated;

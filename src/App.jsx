@@ -15,6 +15,7 @@ import JobOpeningPage from "./pages/JobOpeningPage";
 import ApplicationsPage from "./pages/ApplicationsPage";
 import FounderJobsPage from "./pages/FounderJobsPage";
 import StartupEditorPage from "./pages/StartupEditorPage";
+import StartupPage from "./pages/StartupPage";
 import "./App.css";
 
 function AppLayout() {
@@ -68,6 +69,8 @@ export default function App() {
             <Route path="applicants/:userId" element={<PublicProfilePage />} />
             <Route path="founders/:userId" element={<FounderProfilePage />} />
             <Route path="founder/startups/new" element={<StartupEditorPage />} />
+            <Route path="founder/startups/:startupId/edit" element={<StartupEditorPage />} />
+            <Route path="startups/:startupId" element={<StartupPage />} />
             <Route path="account/edit" element={<EditAccountPage />} />
             <Route path="account" element={<AccountPage />} />
             <Route path="login" element={<LoginPage />} />
