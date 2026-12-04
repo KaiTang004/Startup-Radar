@@ -18,6 +18,16 @@
   color-scheme: light;
 }
 
+.login-form select {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 7px 0 20px;
+  padding: 12px;
+  border: 1px solid var(--input-border);
+  border-radius: 10px;
+  font: inherit;
+}
+
 .login-form input::placeholder {
   color: var(--text-muted);
 }
@@ -30,3 +40,108 @@
 
 
 .login-form input:focus-visible { outline: 3px solid var(--heading-color); outline-offset: 3px; }
+
+.login-form fieldset {
+  display: flex;
+  flex-direction: column;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.account-type-choice legend { font-weight: bold; margin-bottom: 10px; }
+.account-type-choice label { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; cursor: pointer; }
+.login-form .account-type-choice input { width: auto; margin: 0; }
+.login-form fieldset .login-message { margin: 0 0 16px; }
+.account-button:disabled { opacity: 0.6; cursor: wait; }
+.account-details { margin: 28px 0; }
+.account-details dt { font-weight: bold; margin-top: 16px; }
+.account-details dd { margin: 4px 0 0; overflow-wrap: anywhere; }
+.login-card a { color: var(--heading-color); }
+.login-card a.account-button-primary { color: white; }
+
+.account-settings { margin: 32px 0; padding-top: 28px; border-top: 1px solid var(--border); }
+
+.account-section { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--border); }
+.account-section h2 { margin-bottom: 12px; }
+.account-list { list-style: none; padding: 0; }
+.account-list li { padding: 16px 0; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+.account-list h3 { margin: 0 0 8px; }
+.entry-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+.entry-description { white-space: pre-wrap; }
+.interest-options { margin: 16px 0; border: 1px solid var(--border); border-radius: 10px; }
+.interest-options label { display: block; padding: 8px 0; }
+.login-form textarea { box-sizing: border-box; width: 100%; margin: 7px 0 20px; padding: 12px; border: 1px solid var(--input-border); border-radius: 10px; font: inherit; color: var(--text-primary); background: white; resize: vertical; }
+.login-form .current-role { display: flex; gap: 8px; align-items: center; margin: 12px 0; }
+.login-form .current-role input { width: auto; margin: 0; }
+.public-profile { max-width: 680px; }
+.save-startup:disabled { opacity: .6; cursor: default; }
+
+.industry-pills {
+  margin: 8px 0 28px;
+}
+
+.industry-pills legend {
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+.industry-pill-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.industry-pill {
+  position: relative;
+  display: inline-flex;
+  cursor: pointer;
+  margin: 0;
+}
+
+.login-form .industry-pill input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+  appearance: none;
+  pointer-events: auto;
+}
+
+.login-form .startup-editor-submit {
+  margin-top: 16px;
+}
+
+.industry-pill span {
+  display: inline-block;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid #f9a8d4;
+  background: white;
+  color: var(--heading-color);
+  font-size: 13px;
+  line-height: 1.2;
+  font-weight: 600;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.industry-pill:hover span {
+  background: #fff1f7;
+}
+
+.industry-pill input:checked + span {
+  background: #f9a8d4;
+  border-color: var(--heading-color);
+  color: var(--heading-color);
+  font-weight: 600;
+}
+
+.industry-pill input:focus-visible + span {
+  outline: 3px solid var(--heading-color);
+  outline-offset: 2px;
+}

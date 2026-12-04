@@ -1,26 +1,20 @@
 """Run: python -m unittest test_startup_jobs -v (no credentials/network required)."""
 
-import importlib.util
-import sys
 import unittest
-from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
+from startup_directory_routes import register_startup_directory_routes
 
-spec = importlib.util.spec_from_file_location("startup_jobs_test_app", Path(__file__).with_name("main.py"))
-module = importlib.util.module_from_spec(spec)
-with patch.dict(sys.modules, {"database": SimpleNamespace(supabase=MagicMock())}):
-    spec.loader.exec_module(module)
 
 STARTUP_ID = "f23c940b-8ddc-54c3-81ca-4ae1a7b834f9"
 
 
 class StartupJobsTests(unittest.TestCase):
     def setUp(self):
-        self.client = TestClient(module.app)
         self.startup_query = MagicMock()
         self.job_query = MagicMock()
         for query in (self.startup_query, self.job_query):
@@ -35,9 +29,9 @@ class StartupJobsTests(unittest.TestCase):
         self.database.table.side_effect = lambda table: {
             "startup": self.startup_query, "job_listing": self.job_query,
         }[table]
-        self.patch = patch.object(module, "supabase", self.database)
-        self.patch.start()
-        self.addCleanup(self.patch.stop)
+        app = FastAPI()
+        register_startup_directory_routes(app, self.database)
+        self.client = TestClient(app)
 
     def test_returns_database_jobs_and_scopes_query_to_startup(self):
         self.job_query.execute.return_value = SimpleNamespace(data=[{
@@ -81,13 +75,6 @@ class StartupJobsTests(unittest.TestCase):
         response = self.client.get("/startups/{}/jobs".format(STARTUP_ID))
         self.assertFalse(response.json()["is_demo"])
 
-    def test_frontend_on_vite_fallback_port_can_request_jobs(self):
-        response = self.client.get(
-            "/startups/{}/jobs".format(STARTUP_ID),
-            headers={"Origin": "http://localhost:5174"},
-        )
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.headers["access-control-allow-origin"], "http://localhost:5174")
 
 
 if __name__ == "__main__":

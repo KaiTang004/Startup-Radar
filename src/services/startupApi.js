@@ -1,4 +1,6 @@
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
+import { API_URL } from "../lib/api";
+
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || API_URL).replace(/\/$/, "");
 
 export async function getStartupJobs(startupId, signal) {
   const response = await fetch(`${API_BASE}/startups/${encodeURIComponent(startupId)}/jobs`, { signal });
