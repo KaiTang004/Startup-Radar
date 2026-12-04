@@ -15,7 +15,7 @@ BEGIN
 [
   {
     "name": "AgileMD",
-    "description": "Predictive analytics and clinical pathways for hospitals ",
+    "description": "Predictive analytics and clinical pathways for hospitals",
     "location": "San Francisco, CA, USA; Remote",
     "website": "https://agilemd.com",
     "industry": "Healthcare",
@@ -60,7 +60,7 @@ BEGIN
   },
   {
     "name": "Buxfer",
-    "description": "Buxfer helps you make better spending decisions by making it easy to…",
+    "description": "Personal finance software for tracking accounts, budgets, spending, and investments.",
     "location": "San Francisco, CA, USA; Santa Clara, CA, USA",
     "website": "https://www.buxfer.com",
     "industry": "Fintech",
@@ -78,7 +78,7 @@ BEGIN
   },
   {
     "name": "CleverDeck",
-    "description": "Collaborate with an artist to commission original artwork you'll live…",
+    "description": "A spaced-repetition flashcard app for learning foreign-language vocabulary.",
     "location": "San Francisco, CA, USA; Istanbul, Istanbul, Turkey",
     "website": "http://cleverdeck.com",
     "industry": "Education",
@@ -87,7 +87,7 @@ BEGIN
   },
   {
     "name": "DemocracyOS",
-    "description": "Online space for deliberation, policy making and democratic…",
+    "description": "An online platform for discussing and voting on political proposals.",
     "location": "Buenos Aires, CABA, Argentina",
     "website": "http://www.democracyos.org",
     "industry": "Government",
@@ -96,7 +96,7 @@ BEGIN
   },
   {
     "name": "Eligible",
-    "description": "Insurance Billing APIs for Healthcare Businesses ",
+    "description": "Insurance Billing APIs for Healthcare Businesses",
     "location": "New York City, NY, USA; Brooklyn, NY, USA",
     "website": "https://eligible.com",
     "industry": "Healthcare",
@@ -123,7 +123,7 @@ BEGIN
   },
   {
     "name": "GBatteries",
-    "description": "Enabling li-ion batteries to charge ultra fast without compromising…",
+    "description": "Technology for fast-charging lithium-ion batteries while preserving battery life.",
     "location": "Ottawa, ON, Canada",
     "website": "https://www.gbatteries.com",
     "industry": "Industrials",
@@ -159,7 +159,7 @@ BEGIN
   },
   {
     "name": "HealthSherpa",
-    "description": "Private sector Healthcare.gov. ",
+    "description": "Private sector Healthcare.gov.",
     "location": "Sacramento, CA, USA; Remote",
     "website": "https://healthsherpa.com",
     "industry": "Healthcare",
@@ -178,7 +178,7 @@ BEGIN
   {
     "name": "HireArt",
     "description": "Gives businesses everything needed to hire & manage W2 contractors.",
-    "location": "New York City, NY, USA; New York, NY, USA",
+    "location": "New York City, NY, USA",
     "website": "http://hireart.com",
     "industry": "B2B",
     "startup_id": "4d0097e6-c9dd-5e52-895e-7dc65734c8b8",
@@ -204,7 +204,7 @@ BEGIN
   },
   {
     "name": "LeadGenius",
-    "description": "LeadGenius is an account-based marketing and lead generation…",
+    "description": "Custom business-contact data for sales and marketing teams.",
     "location": "San Francisco, CA, USA; Berkeley, CA, USA",
     "website": "http://leadgenius.com",
     "industry": "B2B",
@@ -213,7 +213,7 @@ BEGIN
   },
   {
     "name": "Lingt",
-    "description": "Lingt provided a web-based platform for learning languages leveraging…",
+    "description": "Tools for teachers to create and manage online speaking assignments.",
     "location": "San Francisco, CA, USA",
     "website": "https://www.lingt.com/",
     "industry": "Education",
@@ -222,7 +222,7 @@ BEGIN
   },
   {
     "name": "Medigram",
-    "description": "We are making a HIPAA-compliant, Groupme app for doctors to…",
+    "description": "Secure messaging and workflow tools for healthcare professionals.",
     "location": "Los Gatos, CA, USA",
     "website": "http://medigram.com",
     "industry": "Healthcare",
@@ -231,7 +231,7 @@ BEGIN
   },
   {
     "name": "Medmonk",
-    "description": "A tool for pharmacists to find funding for patients who are unable to…",
+    "description": "A platform helping pharmacists connect patients with financial assistance for medications.",
     "location": "Milpitas, CA, USA",
     "website": "http://medmonk.com",
     "industry": "Healthcare",
@@ -295,7 +295,7 @@ BEGIN
   {
     "name": "RentHop",
     "description": "Apartment rental marketplace",
-    "location": "New York City, NY, USA; New York, NY, USA",
+    "location": "New York City, NY, USA",
     "website": "http://renthop.com",
     "industry": "Real Estate and Construction",
     "startup_id": "c0321d37-71b0-5758-bc44-435e43cd9a93",
@@ -322,7 +322,7 @@ BEGIN
   {
     "name": "Shoptiques",
     "description": "Shoptiques.com lets you shop the world's best local boutiques online.",
-    "location": "New York City, NY, USA; New York, NY, USA",
+    "location": "New York City, NY, USA",
     "website": "http://shoptiques.com",
     "industry": "Consumer",
     "startup_id": "7c078d39-f1a1-5cc1-b43b-f957ad2479af",
@@ -411,7 +411,7 @@ BEGIN
   },
   {
     "name": "True Link",
-    "description": "Financial Services for Financial Caregivers. ",
+    "description": "Financial Services for Financial Caregivers.",
     "location": "New York City, NY, USA; San Francisco, CA, USA; Remote",
     "website": "https://www.truelinkfinancial.com/",
     "industry": "Fintech",

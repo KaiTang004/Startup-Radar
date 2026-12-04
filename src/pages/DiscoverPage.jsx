@@ -308,6 +308,9 @@ export default function DiscoverPage() {
   // Display a startup card
   function renderStartupCard(startup, preview = false) {
     const isSaved = savedStartups.includes(startup.id);
+    const updatedAt = typeof startup.last_updated === "string"
+      ? new Date(startup.last_updated)
+      : null;
 
     const cardContent = (
       <>
@@ -337,6 +340,19 @@ export default function DiscoverPage() {
         <p>
           🚀 Funding Stage:{" "}
           {startup.funding_round ?? "Not verified"}
+        </p>
+
+        <p className="startup-updated">
+          Startup record updated:{" "}
+          {updatedAt && !Number.isNaN(updatedAt.getTime()) ? (
+            <time dateTime={updatedAt.toISOString()}>
+              {updatedAt.toLocaleString("en-US", {
+                dateStyle: "medium",
+                timeStyle: "short",
+                timeZone: "UTC",
+              })}{" "}UTC
+            </time>
+          ) : "Not available"}
         </p>
 
         {startup.match_score > 0 && (
