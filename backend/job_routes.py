@@ -1,7 +1,7 @@
 """Job openings, applications, and private application documents."""
 import logging
 from datetime import datetime, timezone
-from typing import Literal
+from typing import Literal, Optional
 from urllib.parse import urlsplit
 from uuid import UUID
 
@@ -34,21 +34,46 @@ class ApplicationQuestion(BaseModel):
 
 class OpeningInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    company_name: str = Field(min_length=1, max_length=200)
+    startup_id: UUID
     title: str = Field(min_length=1, max_length=200)
     description: str = Field(min_length=1, max_length=10000)
+    location: Optional[str] = Field(default=None, max_length=300)
+    application_deadline: Optional[datetime] = None
+    application_url: Optional[str] = Field(default=None, max_length=500)
     questions: list[ApplicationQuestion] = Field(default_factory=list, max_length=30)
 
-    @field_validator("company_name", "title", "description", mode="before")
+    @field_validator("title", "description", mode="before")
     @classmethod
-    def trim_fields(cls, value):
+    def trim_required(cls, value):
         return value.strip() if isinstance(value, str) else value
+    
+    @field_validator("location", "application_url", mode="before")
+    @classmethod
+    def trim_optional(cls, value):
+        if isinstance(value, str):
+            value = value.strip()
+            return value or None
+        return value
+
+
+    @field_validator("application_url")
+    @classmethod
+    def valid_application_url(cls, value):
+        if value is None:
+            return value
+        parsed = urlsplit(value)
+        if parsed.scheme not in ("http", "https") or not parsed.netloc:
+            raise ValueError("Application URL must be a valid URL.")
+        return value
 
     @model_validator(mode="after")
     def unique_question_ids(self):
         ids = [question.id for question in self.questions]
         if len(ids) != len(set(ids)):
             raise ValueError("Application question IDs must be unique.")
+        # External apply: ignore custom questions
+        if self.application_url:
+            self.questions = []
         return self
 
 
@@ -169,6 +194,17 @@ def register_job_routes(app: FastAPI, authenticated_account):
             ).eq("status", "open").order("created_at", desc=True),
             "Unable to load open jobs. Please try again.",
         )
+    
+    @app.get("/startups/{startup_id}/openings")
+    def startup_openings(startup_id: UUID):
+        return execute(
+            supabase.table("job_opening").select(
+                "opening_id, startup_id, title, location, status, created_at, application_url, application_deadline"
+            )
+            .eq("startup_id", str(startup_id))
+            .order("created_at", desc=True),
+            "Unable to load roles for this startup. Please try again.",
+        )
 
     @app.get("/openings/{opening_id}")
     def open_opening(opening_id: UUID):
@@ -192,7 +228,32 @@ def register_job_routes(app: FastAPI, authenticated_account):
     @app.post("/founder/openings", status_code=201)
     def create_opening(body: OpeningInput, account=Depends(authenticated_account)):
         client, user = require_role(account, "founder")
-        row = {**body.model_dump(mode="json"), "founder_id": str(user.id), "status": "open"}
+
+        owned = execute(
+            client.table("startup_founder")
+            .select("startup_id")
+            .eq("startup_id", str(body.startup_id))
+            .eq("founder_id", str(user.id)),
+            "Unable to verify startup ownership. Please try again.",
+        )
+        if not owned:
+            raise HTTPException(403, "You do not have permission to create a job for this startup.")
+        
+        startups = execute(
+            client.table("startup")
+            .select("name")
+            .eq("startup_id", str(body.startup_id)),
+            "Unable to load this startup. Please try again.",
+        )
+        if not startups:
+            raise HTTPException(404, "Startup not found.")
+
+        row = {
+            **body.model_dump(mode="json"),
+            "founder_id": str(user.id),
+            "company_name": startups[0]["name"],
+            "status": "open",
+        }
         rows = execute(client.table("job_opening").insert(row))
         return rows[0]
 

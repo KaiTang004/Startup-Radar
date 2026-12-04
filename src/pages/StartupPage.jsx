@@ -24,6 +24,7 @@ export default function StartupPage() {
   const [isOwner, setIsOwner] = useState(false);
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
+  const [openings, setOpenings] = useState([]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -49,6 +50,14 @@ export default function StartupPage() {
         if (failure.name !== "AbortError") setError(failure.message);
       });
 
+    apiRequest(`/startups/${encodeURIComponent(startupId)}/openings`,  {
+      signal: controller.signal,
+    })
+      .then(setOpenings)
+      .catch((failure) => {
+        if (failure.name !== "AbortError") setError(failure.message);
+      });
+
     return () => controller.abort();
   }, [startupId, attempt, user?.id, user?.user_metadata?.account_type, session?.access_token]);
 
@@ -60,8 +69,10 @@ export default function StartupPage() {
     .filter(Boolean);
   const website = safeHttpsUrl(startup?.website);
   const postJobTo = startup
-    ? `/founder/jobs?company=${encodeURIComponent(startup.name || "")}`
+    ? `/founder/jobs?startup=${encodeURIComponent(startup.startup_id)}`
     : "/founder/jobs";
+  const openRoles = openings.filter((role) => role.status === "open");
+  const pastRoles = openings.filter((role) => role.status !== "open");
 
   return (
     <main className="startup-page">
@@ -148,12 +159,38 @@ export default function StartupPage() {
       
             <section className="startup-block">
               <h2>Open roles</h2>
-              <p className="startup-placeholder">No open roles yet.</p>
+              {openRoles.length === 0 ? (
+                <p className="startup-placeholder">No open roles yet.</p>
+              ) : (
+                <ul className="startup-role-list">
+                  {openRoles.map((role) => (
+                    <li key={role.opening_id}>
+                      <Link className="startup-role" to={`/jobs/${role.opening_id}`}>
+                        <span className="startup-role-title">{role.title}</span>
+                        {role.location ? (
+                          <span className="startup-role-meta">{role.location}</span>
+                        ): null}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </section>
       
             <section className="startup-block startup-block-last">
               <h2>Past roles</h2>
-              <p className="startup-placeholder">No past roles yet.</p>
+              {pastRoles.length === 0 ? (
+                <p className="startup-placeholder">No past roles yet.</p>
+              ): (
+                <ul className="startup-role-list">
+                  {pastRoles.map((role) => (
+                    <li key={role.opening_id} className="startup-role startup-role-past">
+                      <span className="startup-role-title">{role.title}</span>
+                      <span className="startup-role-meta">Closed</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </section>
           </div>
       

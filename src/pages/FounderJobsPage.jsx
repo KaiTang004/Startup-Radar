@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, Navigate } from "react-router-dom";
+import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../auth/AuthProvider";
 import ApplicationDocuments from "../components/ApplicationDocuments";
 import { apiRequest } from "../lib/api";
@@ -9,7 +9,7 @@ const questionTypes = [
   ["short_text", "Short text"],
   ["long_text", "Long text"],
   ["url", "Website URL"],
-  ["yes_no", "Yes / no"],
+  ["yes_no", "Yes / No"],
 ];
 const decisionLabels = { pending: "Pending", accepted: "Accepted", rejected: "Rejected" };
 
@@ -20,31 +20,63 @@ function createQuestion() {
 export default function FounderJobsPage() {
   const { user, session, loading: authLoading } = useAuth();
   const isFounder = user?.user_metadata?.account_type === "founder";
+  const [searchParams] = useSearchParams();
+  const startupFromQuery = searchParams.get("startup") || "";
+
+  const [startups, setStartups] = useState([]);
   const [openings, setOpenings] = useState([]);
   const [applications, setApplications] = useState({});
   const [expanded, setExpanded] = useState("");
-  const [companyName, setCompanyName] = useState("");
+
+  const [startupId, setStartupId] = useState(startupFromQuery || "");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+  const [location, setLocation] = useState("");
+  const [deadline, setDeadline] = useState("");
+  const [applicationUrl, setApplicationUrl] = useState("");
   const [questions, setQuestions] = useState([]);
+
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
+  const selectedStartup = startups.find((s) => s.startup_id === startupId);
+  const externalApply = Boolean(applicationUrl.trim());
+
   useEffect(() => {
     if (authLoading || !session?.access_token || !isFounder) return undefined;
     const controller = new AbortController();
-    apiRequest("/founder/openings", { token: session.access_token, signal: controller.signal })
-      .then(setOpenings)
+
+    Promise.all([
+      apiRequest("/founder/openings", { token: session.access_token, signal: controller.signal }),
+      apiRequest(`/founders/${encodeURIComponent(user.id)}`, {
+        token: session.access_token,
+        signal: controller.signal,
+      }),
+    ])
+      .then(([openingRows, profile]) => {
+        setOpenings(openingRows);
+        const owned = profile.startups ?? [];
+        setStartups(owned);
+
+        const preferred = startupFromQuery && owned.some((s) => s.startup_id === startupFromQuery)
+          ? startupFromQuery
+          : owned[0]?.startup_id || "";
+        setStartupId(preferred);
+
+        const match = owned.find((s) => s.startup_id === preferred);
+        if (match?.location) setLocation(match.location);
+      })
       .catch((failure) => {
         if (failure.name !== "AbortError") setError(failure.message);
       })
       .finally(() => {
         if (!controller.signal.aborted) setBusy(false);
       });
+
     setBusy(true);
     return () => controller.abort();
-  }, [authLoading, isFounder, session?.access_token]);
+  }, [authLoading, isFounder, session?.access_token, user?.id, startupFromQuery]);
 
   if (!authLoading && !user) return <Navigate to="/login" replace />;
   if (!authLoading && user?.user_metadata?.account_type !== "founder") return <Navigate to="/jobs" replace />;
@@ -53,8 +85,18 @@ export default function FounderJobsPage() {
     setQuestions((current) => current.map((question) => question.id === id ? { ...question, [field]: value } : question));
   }
 
+  function onStartupChange(nextId) {
+    setStartupId(nextId);
+    const match = startups.find((s) => s.startup_id === nextId);
+    if (match?.location) setLocation(match.location);
+  }
+
   async function createOpening(event) {
     event.preventDefault();
+    if (!startupId) {
+      setError("Please select a startup before publishing.")
+      return;
+    }
     setBusy(true);
     setError("");
     setMessage("");
@@ -64,16 +106,20 @@ export default function FounderJobsPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          company_name: companyName,
+          startup_id: startupId,
           title,
           description,
-          questions: questions.filter((question) => question.label.trim()),
+          location: location.trim() || null,
+          application_deadline: deadline || null,
+          application_url: applicationUrl.trim() || null,
+          questions: externalApply ? [] : questions.filter((question) => question.label.trim()),
         }),
       });
       setOpenings((current) => [result, ...current]);
-      setCompanyName("");
       setTitle("");
       setDescription("");
+      setDeadline("");
+      setApplicationUrl("");
       setQuestions([]);
       setMessage("Your job is now open.");
     } catch (failure) {
@@ -152,9 +198,25 @@ export default function FounderJobsPage() {
       <section className="job-card founder-opening-form">
         <h2>Create a job opening</h2>
         <form className="opening-form" onSubmit={createOpening}>
-          <label>Company name
-            <input value={companyName} onChange={(event) => setCompanyName(event.target.value)} maxLength={200} required />
+          <label className="startup-field">
+            Startup
+              <select
+              value={startupId}
+              onChange={(event) => onStartupChange(event.target.value)}
+              required
+              disabled={Boolean(startupFromQuery)}
+              >
+                 <option value="" disabled>
+                Select a startup
+              </option>
+              {startups.map((startup) => (
+                <option key={startup.startup_id} value={startup.startup_id}>
+                  {startup.name}
+                </option>
+              ))}
+              </select>
           </label>
+
           <label>Role title
             <input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={200} required />
           </label>
