@@ -62,16 +62,32 @@
 .founder-jobs-page > section { margin-top: 30px; }
 .founder-jobs-page h2 { color: var(--heading-color); }
 .opening-form > label, .opening-question > label { display: block; margin: 14px 0; font-weight: 700; }
-.opening-form > label > input, .opening-form > label > textarea, .opening-question input:not([type="checkbox"]), .opening-question select, .decision-control select {
+.opening-form > label > input,
+.opening-form > label > textarea,
+.opening-form > label > select,
+.opening-question input:not([type="checkbox"]),
+.opening-question select,
+.decision-control select {
   box-sizing: border-box;
   display: block;
   width: 100%;
   margin-top: 6px;
-  padding: 10px;
+  padding: 10px 12px;
   border: 1px solid var(--input-border);
   border-radius: 8px;
   font: inherit;
+  background: #fff;
+  color: inherit;
 }
+
+.field-hint {
+  display: block;
+  margin-top: 6px;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
 .opening-form > label > textarea { min-height: 140px; resize: vertical; }
 .opening-questions { margin: 24px 0; }
 .opening-questions > p { color: var(--text-muted); font-size: 14px; }
